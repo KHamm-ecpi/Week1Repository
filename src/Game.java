@@ -1,4 +1,3 @@
-
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -6,12 +5,14 @@ public class Game {
 
     private final Scanner input;
     private final ArrayList<CrewMember> teammates;
+    private final ArrayList<Character> adventurers;
     private Player player;
     private boolean running;
 
     public Game() {
         input = new Scanner(System.in);
         teammates = new ArrayList<>();
+        adventurers = new ArrayList<>();
         running = true;
     }
 
@@ -43,6 +44,15 @@ public class Game {
                     viewTeammates();
                     break;
                 case 7:
+                    addAdventurer();
+                    break;
+                case 8:
+                    viewAdventurers();
+                    break;
+                case 9:
+                    performAdventurerActions();
+                    break;
+                case 10:
                     running = false;
                     break;
                 default:
@@ -63,7 +73,10 @@ public class Game {
         System.out.println("4. Start Adventure (Coming Soon)");
         System.out.println("5. Add Stickman Teammate");
         System.out.println("6. View Stickman Teammates");
-        System.out.println("7. Exit");
+        System.out.println("7. Add Adventurer");
+        System.out.println("8. View Adventurers");
+        System.out.println("9. Perform Adventurer Actions");
+        System.out.println("10. Exit");
         System.out.println("===============================");
     }
 
@@ -135,7 +148,7 @@ public class Game {
                 "Adventures will be added in a future week.");
     }
 
-    // Create and store a teammate
+    // Create and store a teammate (Week 2 feature)
     private void addTeammate() {
         if (player == null) {
             System.out.println(
@@ -150,15 +163,12 @@ public class Game {
                 input, "Teammate role (Scout, Builder, etc.): ");
 
         CrewMember teammate = new CrewMember(name, role);
-
-        // Store the new object in our ArrayList
         teammates.add(teammate);
 
-        System.out.println("Added teammate: "
-                + teammate.getName());
+        System.out.println("Added teammate: " + teammate.getName());
     }
 
-    // Display all teammates stored in the ArrayList
+    // Display existing teammates (Week 2 feature)
     private void viewTeammates() {
         Utils.printHeader("YOUR STICKMAN TEAM");
 
@@ -171,6 +181,85 @@ public class Game {
         for (int i = 0; i < teammates.size(); i++) {
             System.out.println((i + 1) + ". "
                     + teammates.get(i).getSummary());
+        }
+    }
+
+    // Create a subclass object and store it as a Character reference.
+    private void addAdventurer() {
+        if (player == null) {
+            System.out.println("Create a player before adding adventurers.");
+            return;
+        }
+
+        System.out.println("\nChoose an adventurer type:");
+        System.out.println("1. Warrior (Fantasy Dungeon)");
+        System.out.println("2. Hacker (Cyber Hacker)");
+        System.out.println("3. Explorer (Space Explorer)");
+
+        int type = Utils.readInt(input, "Enter type: ");
+        if (type < 1 || type > 3) {
+            System.out.println("Invalid adventurer type.");
+            return;
+        }
+
+        String name = Utils.readNonEmptyString(
+                input, "Enter adventurer name: ");
+
+        int power = Utils.readInt(input, "Enter adventurer power (1 or more): ");
+        while (power < 1) {
+            System.out.println("Power must be at least 1.");
+            power = Utils.readInt(input, "Enter adventurer power (1 or more): ");
+        }
+
+        Character adventurer;
+        switch (type) {
+            case 1:
+                adventurer = new Warrior(name, power);
+                break;
+            case 2:
+                adventurer = new Hacker(name, power);
+                break;
+            default:
+                adventurer = new Explorer(name, power);
+                break;
+        }
+
+        adventurers.add(adventurer);
+        System.out.println("Added "
+                + adventurer.getClass().getSimpleName() + ": "
+                + adventurer.getName());
+    }
+
+    // Display subclass objects from an ArrayList<Character>.
+    private void viewAdventurers() {
+        Utils.printHeader("YOUR ADVENTURERS");
+
+        if (adventurers.isEmpty()) {
+            System.out.println("No adventurers yet. Use option 7 to add one.");
+            return;
+        }
+
+        for (int i = 0; i < adventurers.size(); i++) {
+            Character adventurer = adventurers.get(i);
+            System.out.println((i + 1) + ". "
+                    + adventurer.getClass().getSimpleName()
+                    + " | " + adventurer.getName()
+                    + " | Power: " + adventurer.getPower());
+        }
+    }
+
+    // Dynamic dispatch: each Character calls its own overridden method.
+    private void performAdventurerActions() {
+        Utils.printHeader("ADVENTURER SPECIAL ABILITIES");
+
+        if (adventurers.isEmpty()) {
+            System.out.println("No adventurers yet. Use option 7 to add one.");
+            return;
+        }
+
+        for (Character adventurer : adventurers) {
+            System.out.println(adventurer.getClass().getSimpleName()
+                    + ": " + adventurer.performAction());
         }
     }
 }
