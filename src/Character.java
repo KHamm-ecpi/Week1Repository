@@ -1,7 +1,6 @@
 /**
- * Represents a character in the game.
- *
- * Programmers will expand this class in later weeks.
+ * Base class for all adventurers in Stickman Adventures.
+ * Warrior, Hacker, and Explorer inherit from this class.
  */
 public class Character {
 
@@ -31,5 +30,10 @@ public class Character {
 
     public String getSummary() {
         return "Character: " + name + " | Power: " + power;
+    }
+
+    // Subclasses override this with their own special ability.
+    public String performAction() {
+        return name + " gets ready for an adventure.";
     }
 }
