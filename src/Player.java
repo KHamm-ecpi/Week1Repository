@@ -1,26 +1,17 @@
-/**
- * Represents the player in the game.
- *
- * Student Notes:
- * - You will expand this class over time.
- * - Add more fields later such as health, score, inventory, gold, energy, or rank.
- * - Keep fields private and use getters/setters where appropriate.
- */
+
 public class Player {
 
     private String name;
     private int level;
     private GameMode gameMode;
+    private int experience;
+    private int completedMissions;
+    private int failedMissions;
 
-    /**
-     * Creates a player with a name and default starting values.
-     *
-     * @param name the player's name
-     */
     public Player(String name) {
         this.name = name;
-        this.level = 1;
-        this.gameMode = null;
+        level = 1;
+        gameMode = null;
     }
 
     public String getName() {
@@ -35,15 +26,40 @@ public class Player {
         return gameMode;
     }
 
+    public int getExperience() {
+        return experience;
+    }
+
+    public int getCompletedMissions() {
+        return completedMissions;
+    }
+
+    public int getFailedMissions() {
+        return failedMissions;
+    }
+
     public void setName(String name) {
         this.name = name;
     }
 
     public void setLevel(int level) {
-        this.level = level;
+        if (level >= 1) {
+            this.level = level;
+        }
     }
 
     public void setGameMode(GameMode gameMode) {
         this.gameMode = gameMode;
+    }
+
+    public void recordMission(boolean success, int reward) {
+        if (success) {
+            completedMissions++;
+            int oldExperience = experience;
+            experience += reward;
+            level += experience / 100 - oldExperience / 100;
+        } else {
+            failedMissions++;
+        }
     }
 }
