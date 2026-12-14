@@ -1,6 +1,7 @@
 
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.NoSuchElementException;
 
 public class Game {
 
@@ -20,27 +21,47 @@ public class Game {
     public void start() {
         Utils.printHeader("STICKMAN ADVENTURES");
 
-        while (running) {
-            displayMenu();
-            int choice = readChoice("Enter your choice: ", 1, 11);
+        try {
+            while (running) {
+                displayMenu();
+                int choice = readChoice("Enter your choice: ", 1, 11);
 
-            switch (choice) {
-                case 1: createPlayer(); break;
-                case 2: chooseTheme(); break;
-                case 3: viewPlayer(); break;
-                case 4: startAdventure(); break;
-                case 5: addTeammate(); break;
-                case 6: viewTeammates(); break;
-                case 7: addAdventurer(); break;
-                case 8: viewAdventurers(); break;
-                case 9: performAdventurerActions(); break;
-                case 10: running = false; break;
-                case 11: restAdventurers(); break;
+                switch (choice) {
+                    case 1: createPlayer(); break;
+                    case 2: chooseTheme(); break;
+                    case 3: viewPlayer(); break;
+                    case 4: startAdventure(); break;
+                    case 5: addTeammate(); break;
+                    case 6: viewTeammates(); break;
+                    case 7: addAdventurer(); break;
+                    case 8: viewAdventurers(); break;
+                    case 9: performAdventurerActions(); break;
+                    case 10: running = false; break;
+                    case 11: restAdventurers(); break;
+                }
             }
+        } catch (NoSuchElementException e) {
+            // End the session safely if the input stream closes.
+            running = false;
+            System.out.println("\nInput closed. Ending the game.");
+        } finally {
+            displaySessionSummary();
+            System.out.println("Thanks for playing Stickman Adventures!");
+            input.close();
+        }
+    }
+
+    private void displaySessionSummary() {
+        Utils.printHeader("FINAL SESSION SUMMARY");
+
+        if (player != null) {
+            displayPlayerStats();
+        } else {
+            System.out.println("No player created.");
         }
 
-        System.out.println("Thanks for playing Stickman Adventures!");
-        input.close();
+        System.out.println("Teammates: " + teammates.size());
+        System.out.println("Adventurers: " + adventurers.size());
     }
 
     private void displayMenu() {
@@ -64,7 +85,8 @@ public class Game {
         int choice = Utils.readInt(input, prompt);
 
         while (choice < min || choice > max) {
-            System.out.println("Please enter a number from " + min + " to " + max + ".");
+            System.out.println("Please enter a number from "
+                    + min + " to " + max + ".");
             choice = Utils.readInt(input, prompt);
         }
 
@@ -77,7 +99,9 @@ public class Game {
             return;
         }
 
-        String name = Utils.readNonEmptyString(input, "Enter your player name: ");
+        String name = Utils.readNonEmptyString(input,
+                "Enter your player name: ");
+
         player = new Player(name);
 
         System.out.println("Welcome, " + player.getName() + "!");
@@ -101,7 +125,8 @@ public class Game {
             case 3: player.setGameMode(GameMode.SPACE_EXPLORER); break;
         }
 
-        System.out.println("Theme selected: " + player.getGameMode().getDisplayName());
+        System.out.println("Theme selected: "
+                + player.getGameMode().getDisplayName());
     }
 
     private void viewPlayer() {
@@ -111,14 +136,22 @@ public class Game {
         }
 
         Utils.printHeader("PLAYER PROGRESS");
+        displayPlayerStats();
+    }
 
+    private void displayPlayerStats() {
         System.out.println("Name: " + player.getName());
         System.out.println("Level: " + player.getLevel());
         System.out.println("XP: " + player.getExperience());
+
         System.out.println("Theme: " + (player.getGameMode() == null
                 ? "Not selected" : player.getGameMode().getDisplayName()));
-        System.out.println("Missions Completed: " + player.getCompletedMissions());
-        System.out.println("Missions Failed: " + player.getFailedMissions());
+
+        System.out.println("Missions Completed: "
+                + player.getCompletedMissions());
+
+        System.out.println("Missions Failed: "
+                + player.getFailedMissions());
     }
 
     private void addTeammate() {
@@ -128,7 +161,9 @@ public class Game {
         }
 
         String name = Utils.readNonEmptyString(input, "Teammate name: ");
-        String role = Utils.readNonEmptyString(input, "Teammate role (Scout, Builder, etc.): ");
+
+        String role = Utils.readNonEmptyString(input,
+                "Teammate role (Scout, Builder, etc.): ");
 
         CrewMember teammate = new CrewMember(name, role);
         teammates.add(teammate);
@@ -145,7 +180,8 @@ public class Game {
         }
 
         for (int i = 0; i < teammates.size(); i++) {
-            System.out.println((i + 1) + ". " + teammates.get(i).getSummary());
+            System.out.println((i + 1) + ". "
+                    + teammates.get(i).getSummary());
         }
     }
 
@@ -161,8 +197,12 @@ public class Game {
         System.out.println("3. Explorer (Space Explorer)");
 
         int type = readChoice("Enter type: ", 1, 3);
-        String name = Utils.readNonEmptyString(input, "Enter adventurer name: ");
-        int power = readChoice("Enter adventurer power (1-100): ", 1, 100);
+
+        String name = Utils.readNonEmptyString(input,
+                "Enter adventurer name: ");
+
+        int power = readChoice("Enter adventurer power (1-100): ",
+                1, 100);
 
         Character adventurer;
 
@@ -189,8 +229,10 @@ public class Game {
         for (int i = 0; i < adventurers.size(); i++) {
             Character adventurer = adventurers.get(i);
 
-            System.out.println((i + 1) + ". " + adventurer.getClass().getSimpleName()
-                    + " | " + adventurer.getName() + " | Power: " + adventurer.getPower()
+            System.out.println((i + 1) + ". "
+                    + adventurer.getClass().getSimpleName()
+                    + " | " + adventurer.getName()
+                    + " | Power: " + adventurer.getPower()
                     + " | Health: " + adventurer.getHealth() + "/100"
                     + " | XP: " + adventurer.getExperience());
         }
@@ -215,8 +257,10 @@ public class Game {
         switch (player.getGameMode()) {
             case FANTASY_DUNGEON:
                 return new Mission("Explore the Ancient Dungeon", 60);
+
             case CYBER_HACKER:
                 return new Mission("Infiltrate the Cyber Facility", 70);
+
             default:
                 return new Mission("Explore the Abandoned Space Station", 80);
         }
@@ -270,16 +314,39 @@ public class Game {
 
         System.out.println("Mission: " + mission.getTitle());
         System.out.println(adventurer.performAction());
-        System.out.println(mission.isCompleted() ? "Mission Successful!" : "Mission Failed!");
-        System.out.println("Health: " + oldHealth + " -> " + adventurer.getHealth());
-        System.out.println("XP: " + oldXP + " -> " + adventurer.getExperience());
+
+        System.out.println(mission.isCompleted()
+                ? "Mission Successful!" : "Mission Failed!");
+
+        System.out.println("Health: " + oldHealth
+                + " -> " + adventurer.getHealth());
+
+        System.out.println("XP: " + oldXP
+                + " -> " + adventurer.getExperience());
+
         System.out.println("Player XP: " + player.getExperience());
         System.out.println("Player Level: " + player.getLevel());
-        System.out.println("Missions Completed: " + player.getCompletedMissions());
-        System.out.println("Missions Failed: " + player.getFailedMissions());
+
+        System.out.println("Missions Completed: "
+                + player.getCompletedMissions());
+
+        System.out.println("Missions Failed: "
+                + player.getFailedMissions());
 
         if (player.getLevel() > oldLevel) {
             System.out.println("LEVEL UP!");
+        }
+
+        // Successful missions also improve the support team.
+        if (mission.isCompleted() && !teammates.isEmpty()) {
+            System.out.println("Team progression:");
+
+            for (CrewMember teammate : teammates) {
+                teammate.setLevel(teammate.getLevel() + 1);
+
+                System.out.println(teammate.getName() + " reached level "
+                        + teammate.getLevel() + "!");
+            }
         }
     }
 
@@ -295,8 +362,8 @@ public class Game {
             int oldHealth = adventurer.getHealth();
             adventurer.restoreHealth();
 
-            System.out.println(adventurer.getName() + " Health: " + oldHealth
-                    + " -> " + adventurer.getHealth());
+            System.out.println(adventurer.getName() + " Health: "
+                    + oldHealth + " -> " + adventurer.getHealth());
         }
     }
 }
