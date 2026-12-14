@@ -1,20 +1,9 @@
-import java.util.InputMismatchException;
+
 import java.util.Scanner;
 
-/**
- * Utility methods used throughout the project.
- *
- * Student Notes:
- * - This class stores helper methods that can be reused in multiple places.
- * - You may add more helper methods here as your project grows.
- */
 public class Utils {
 
-    /**
-     * Prints a formatted console header.
-     *
-     * @param title the title to display
-     */
+    // Display a formatted console header.
     public static void printHeader(String title) {
         System.out.println();
         System.out.println("========================================");
@@ -22,35 +11,21 @@ public class Utils {
         System.out.println("========================================");
     }
 
-    /**
-     * Reads an integer safely from the user.
-     *
-     * @param input the Scanner object
-     * @param prompt the message shown to the user
-     * @return a valid integer
-     */
+    // Read an entire line so invalid or mixed input is rejected.
     public static int readInt(Scanner input, String prompt) {
         while (true) {
             System.out.print(prompt);
+            String value = input.nextLine().trim();
 
             try {
-                int value = input.nextInt();
-                input.nextLine(); // clear leftover newline
-                return value;
-            } catch (InputMismatchException e) {
-                input.nextLine(); // clear invalid input
-                System.out.println("Invalid input. Please enter a number.");
+                return Integer.parseInt(value);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a whole number.");
             }
         }
     }
 
-    /**
-     * Reads a non-empty string from the user.
-     *
-     * @param input the Scanner object
-     * @param prompt the message shown to the user
-     * @return a non-empty string
-     */
+    // Reject empty names and roles.
     public static String readNonEmptyString(Scanner input, String prompt) {
         while (true) {
             System.out.print(prompt);
